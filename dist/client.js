@@ -11,9 +11,11 @@ export class MeiliotApiError extends Error {
 export class MeiliotClient {
     baseUrl;
     token;
+    headers;
     constructor(opts) {
         this.baseUrl = opts.baseUrl.replace(/\/$/, "");
         this.token = opts.token;
+        this.headers = { ...(opts.headers || {}) };
     }
     async request(method, path, body, query) {
         const url = new URL(`${this.baseUrl}/api/v1${path.startsWith("/") ? path : `/${path}`}`);
@@ -24,6 +26,7 @@ export class MeiliotClient {
             }
         }
         const headers = {
+            ...this.headers,
             Authorization: `Bearer ${this.token}`,
             Accept: "application/json",
         };

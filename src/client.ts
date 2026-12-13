@@ -1,6 +1,8 @@
 export type MeiliotClientOptions = {
   baseUrl: string;
   token: string;
+  /** En-têtes ajoutés à chaque appel (ex. signature interne du serveur MCP). */
+  headers?: Record<string, string>;
 };
 
 export class MeiliotApiError extends Error {
@@ -16,10 +18,12 @@ export class MeiliotApiError extends Error {
 export class MeiliotClient {
   private baseUrl: string;
   private token: string;
+  private headers: Record<string, string>;
 
   constructor(opts: MeiliotClientOptions) {
     this.baseUrl = opts.baseUrl.replace(/\/$/, "");
     this.token = opts.token;
+    this.headers = { ...(opts.headers || {}) };
   }
 
   async request<T = unknown>(
@@ -36,6 +40,7 @@ export class MeiliotClient {
     }
 
     const headers: Record<string, string> = {
+      ...this.headers,
       Authorization: `Bearer ${this.token}`,
       Accept: "application/json",
     };

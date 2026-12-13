@@ -71,12 +71,22 @@ En local contre un serveur de dev Meiliot : `MEILIOT_BASE_URL=http://localhost:3
 | Emails | `meiliot_send_email`, `meiliot_emails_quota`, `meiliot_templates_*` |
 | Produits | `meiliot_products_*` |
 | Forms / calendars | `meiliot_forms_*`, `meiliot_calendars_*` |
+| Online ordering (click and collect, delivery) | `meiliot_ordering_*` |
 | Lists | `meiliot_lists_*` |
+| CRM (plugin optionnel) | `meiliot_crm_contacts_*`, `meiliot_crm_qualify`, `meiliot_crm_activity_add`, `meiliot_crm_followups_*`, `meiliot_crm_scripts_list`, `meiliot_crm_availability_get`, `meiliot_crm_meeting_book`, `meiliot_crm_import_prospects`, `meiliot_crm_import_get`, `meiliot_crm_contacts_export`, `meiliot_crm_import_template` |
 | Workflows | `meiliot_workflows_*` |
 | Funnels / Studio | `meiliot_funnels_*`, `meiliot_studio_*` |
 | Analytics / invoices / webhooks | `meiliot_analytics_get`, `meiliot_invoices_*`, `meiliot_webhooks_*` |
 
-Resource : `meiliot://openapi` → snapshot OpenAPI.
+Resources : `meiliot://openapi` → snapshot OpenAPI ; `meiliot://crm/import-template.csv` et `meiliot://crm/import-template.xlsx` → colonnes attendues pour importer des prospects.
+
+### Ajouter des prospects depuis un fichier (ChatGPT / Claude)
+
+1. Récupérer le modèle : `meiliot_crm_import_template` (ou la ressource `meiliot://crm/import-template.csv`).
+2. Appeler `meiliot_crm_import_prospects` avec `csv` (texte brut), `xlsx_base64` (fichier encodé) ou `file_path` (MCP local uniquement).
+3. Utiliser `dry_run: true` pour prévisualiser, puis relancer sans `dry_run` pour écrire.
+4. `list_id` ajoute aussi les prospects à une liste Meiliot existante ; `tags` applique des tags CRM à toute la ligne.
+5. `meiliot_crm_import_get` lit le rapport détaillé (lignes créées/mises à jour/ignorées, erreurs).
 
 ## Développement
 
@@ -89,6 +99,8 @@ npm run dev
 ## Sécurité
 
 - Le token donne un accès **complet** au compte (comme l’API publique).
+- Ce serveur local ne demande pas de confirmation avant un envoi : laissez votre client demander votre accord pour `meiliot_send_email`, `meiliot_campaigns_send`, `meiliot_workflows_trigger` et `meiliot_fulfillment_order`. Le serveur distant (`https://www.meiliot.com/mcp`) propose des droits séparés, une confirmation et une déconnexion.
+- `file_path` lit un fichier de cet ordinateur. Cette option n'existe pas sur le serveur distant.
 - Ne jamais committer `MEILIOT_API_TOKEN`.
 - Les quotas plan (emails, workflows, forms, landings, contacts…) sont appliqués côté API.
 
